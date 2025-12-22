@@ -1,0 +1,216 @@
+-- Install folke/lazy.nvim
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not vim.loop.fs_stat(lazypath) then
+    vim.fn.system({
+        "git",
+        "clone",
+        "--filter=blob:none",
+        "--single-branch",
+        "https://github.com/folke/lazy.nvim.git",
+        lazypath,
+    })
+end
+vim.opt.runtimepath:prepend(lazypath)
+
+-- Set background color for theming plugins
+vim.opt.background = "light"
+
+-- Plugins
+local plugins = {
+    -- LSP and related plugins
+    {
+        "zenbones-theme/zenbones.nvim",
+        dependencies = "rktjmp/lush.nvim",
+        priority = 1000,
+    },
+
+    {
+        "neovim/nvim-lspconfig",
+        lazy = false,
+        config = function()
+            vim.lsp.enable('lua_ls')
+            vim.lsp.enable('nil_ls')
+            vim.lsp.enable('bashls')
+        end,
+    },
+
+    {
+        'stevearc/oil.nvim',
+        opts = {
+            view_options = {
+                -- Show files and directories that start with "."
+                show_hidden = true,
+            },
+            keymaps = {
+                ["g?"] = { "actions.show_help", mode = "n" },
+                ["<CR>"] = "actions.select",
+                ["<C-s>"] = { "actions.select", opts = { vertical = true } },
+                -- ["<C-h>"] = { "actions.select", opts = { horizontal = true } },
+                ["<C-t>"] = { "actions.select", opts = { tab = true } },
+                ["<C-p>"] = "actions.preview",
+                ["<C-c>"] = { "actions.close", mode = "n" },
+                -- ["<C-l>"] = "actions.refresh",
+                ["-"] = { "actions.parent", mode = "n" },
+                ["_"] = { "actions.open_cwd", mode = "n" },
+                ["`"] = { "actions.cd", mode = "n" },
+                ["g~"] = { "actions.cd", opts = { scope = "tab" }, mode = "n" },
+                ["gs"] = { "actions.change_sort", mode = "n" },
+                ["gx"] = "actions.open_external",
+                ["g."] = { "actions.toggle_hidden", mode = "n" },
+                ["g\\"] = { "actions.toggle_trash", mode = "n" },
+            },
+            use_default_keymaps = false,
+        },
+        keys = {
+            { "~",  "<cmd>vnew<cr><cmd>Oil<cr>" },
+            { "`",  "<cmd>Oil<cr>" },
+            { "qq", "<cmd>bd<cr>" },
+        },
+    },
+
+    {
+        "christoomey/vim-tmux-navigator",
+        cmd = {
+            "TmuxNavigateLeft",
+            "TmuxNavigateDown",
+            "TmuxNavigateUp",
+            "TmuxNavigateRight",
+            "TmuxNavigatePrevious",
+            "TmuxNavigatorProcessList",
+        },
+        keys = {
+            { "<c-h>",  "<cmd><C-U>TmuxNavigateLeft<cr>" },
+            { "<c-j>",  "<cmd><C-U>TmuxNavigateDown<cr>" },
+            { "<c-k>",  "<cmd><C-U>TmuxNavigateUp<cr>" },
+            { "<c-l>",  "<cmd><C-U>TmuxNavigateRight<cr>" },
+            { "<c-\\>", "<cmd><C-U>TmuxNavigatePrevious<cr>" },
+        },
+    },
+
+    {
+        "nvim-telescope/telescope.nvim",
+        lazy = true,
+        dependencies = { "nvim-lua/plenary.nvim" },
+        keys = {
+            { "[",     ":Telescope lsp_definitions<CR>",      mode = "n" },
+            { "<C-[>", ":Telescope lsp_type_definitions<CR>", mode = "n" },
+            { "]",     ":Telescope lsp_references<CR>",       mode = "n" },
+            { "'",     ":Telescope diagnostics bufnr=0<CR>",  mode = "n" },
+            { "''",    ":Telescope diagnostics<CR>",          mode = "n" },
+            { "fg",    ":Telescope live_grep<CR>",            mode = "n" },
+            { "tt",    ":Telescope buffers<CR>",              mode = "n" },
+        },
+        config = function()
+            local builtin_config = function(initial_mode)
+                return {
+                    theme = "ivy",
+                    initial_mode = initial_mode,
+                }
+            end
+            require('telescope').setup {
+                pickers = {
+                    live_grep = builtin_config("insert"),
+                    lsp_definitions = builtin_config("normal"),
+                    lsp_type_definitions = builtin_config("normal"),
+                    lsp_references = builtin_config("normal"),
+                    diagnostics = builtin_config("normal"),
+                    buffers = builtin_config("normal"),
+                },
+            }
+        end,
+    },
+
+    {
+        "nvim-lualine/lualine.nvim",
+        config = function()
+            local lualine = require('lualine')
+            local custom_zenbones = require('lualine.themes.zenbones')
+            for _, mode in ipairs({ 'normal', 'insert', 'visual', 'replace', 'command', 'inactive' }) do
+                for _, section in ipairs({ 'a', 'b', 'c', 'x', 'y', 'z' }) do
+                    local colors = custom_zenbones[mode][section]
+                    if not (colors == nil) then
+                        colors.gui = ''
+                    end
+                end
+            end
+            lualine.setup {
+                options = {
+                    theme = custom_zenbones,
+                    icons_enabled = false,
+                    section_separators = { left = '', right = '' },
+                    component_separators = { left = '', right = '' },
+                },
+                tabline = {
+                    lualine_a = { 'tabs' },
+                    lualine_z = { 'buffers' },
+                },
+            }
+            lualine.hide {
+                places = { 'statusline', 'winbar' },
+            }
+        end,
+    },
+
+    {
+        "lukas-reineke/indent-blankline.nvim",
+        lazy = true,
+        event = { 'BufRead', 'BufNewFile' },
+    },
+
+}
+
+require("lazy").setup(plugins, {
+    defaults = {
+        -- Automatically use last semantic version
+        version = "*",
+    }
+})
+
+local function open_nvim_tree(data)
+    -- buffer is a directory
+    local directory = vim.fn.isdirectory(data.file) == 1
+
+    if not directory then
+        return
+    end
+
+    -- change to the directory
+    vim.cmd.cd(data.file)
+
+    -- open the tree
+    require("nvim-tree.api").tree.open()
+end
+
+vim.api.nvim_create_autocmd({ "VimEnter" }, { callback = open_nvim_tree })
+
+-- Colorscheme
+vim.cmd 'colorscheme zenbones'
+
+-- Other settings
+vim.opt.nu = true
+vim.opt.cursorline = true
+vim.opt.tabpagemax = 20
+vim.opt.colorcolumn = "100"
+vim.opt.showcmd = true
+vim.opt.wildmenu = true
+vim.opt.hlsearch = true
+vim.opt.autoindent = true
+vim.opt.termguicolors = true
+vim.opt.laststatus = 0
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 4
+vim.opt.tabstop = 4
+vim.opt.smarttab = true
+
+-- Other keybindings
+vim.api.nvim_set_keymap("n", "<S-h>", ":bp<CR>", { noremap = true })
+vim.api.nvim_set_keymap("n", "<S-l>", ":bn<CR>", { noremap = true })
+vim.api.nvim_set_keymap("n", "˙", ":tabprevious<CR>", { noremap = true })
+vim.api.nvim_set_keymap("n", "¬", ":tabnext<CR>", { noremap = true })
+vim.api.nvim_set_keymap("n", "=", ":lua vim.lsp.buf.hover()<CR>", { noremap = true })
+vim.api.nvim_set_keymap("n", "ff", ":lua vim.lsp.buf.format()<CR>", { noremap = true })
+vim.keymap.set("n", ";", function()
+    vim.diagnostic.config({ virtual_lines = not vim.diagnostic.config().virtual_lines })
+end)
