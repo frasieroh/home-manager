@@ -25,7 +25,6 @@
     pkgs.ripgrep
     pkgs.zsh
     pkgs.tmux
-    pkgs.zimfw
 
     # language servers
     pkgs.lua-language-server
