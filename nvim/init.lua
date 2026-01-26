@@ -30,6 +30,15 @@ local plugins = {
         "neovim/nvim-lspconfig",
         lazy = false,
         config = function()
+            -- Configure LSP keymaps and settings
+            vim.api.nvim_create_autocmd('LspAttach', {
+                callback = function(args)
+                    local opts = { buffer = args.buf, noremap = true, silent = true }
+                    -- Already configured via Telescope:
+                    -- [ for definitions, ] for references, ' for diagnostics
+                    -- = for hover, ff for format
+                end,
+            })
             vim.lsp.enable('lua_ls')
             vim.lsp.enable('nil_ls')
             vim.lsp.enable('bashls')
@@ -66,7 +75,6 @@ local plugins = {
         keys = {
             { "~",  "<cmd>vnew<cr><cmd>Oil<cr>" },
             { "`",  "<cmd>Oil<cr>" },
-            { "qq", "<cmd>bd<cr>" },
         },
     },
 
@@ -110,6 +118,9 @@ local plugins = {
                 }
             end
             require('telescope').setup {
+                defaults = require('telescope.themes').get_ivy({
+                    initial_mode = "normal",
+                }),
                 pickers = {
                     live_grep = builtin_config("insert"),
                     lsp_definitions = builtin_config("normal"),
@@ -168,22 +179,16 @@ require("lazy").setup(plugins, {
     }
 })
 
-local function open_nvim_tree(data)
-    -- buffer is a directory
-    local directory = vim.fn.isdirectory(data.file) == 1
-
-    if not directory then
-        return
-    end
-
-    -- change to the directory
-    vim.cmd.cd(data.file)
-
-    -- open the tree
-    require("nvim-tree.api").tree.open()
-end
-
-vim.api.nvim_create_autocmd({ "VimEnter" }, { callback = open_nvim_tree })
+-- Auto-change directory when opening a directory
+vim.api.nvim_create_autocmd("VimEnter", {
+    callback = function(data)
+        local directory = vim.fn.isdirectory(data.file) == 1
+        if directory then
+            vim.cmd.cd(data.file)
+            require("oil").open()
+        end
+    end,
+})
 
 -- Colorscheme
 vim.cmd 'colorscheme zenbones'
@@ -205,12 +210,14 @@ vim.opt.tabstop = 4
 vim.opt.smarttab = true
 
 -- Other keybindings
-vim.api.nvim_set_keymap("n", "<S-h>", ":bp<CR>", { noremap = true })
-vim.api.nvim_set_keymap("n", "<S-l>", ":bn<CR>", { noremap = true })
-vim.api.nvim_set_keymap("n", "˙", ":tabprevious<CR>", { noremap = true })
-vim.api.nvim_set_keymap("n", "¬", ":tabnext<CR>", { noremap = true })
-vim.api.nvim_set_keymap("n", "=", ":lua vim.lsp.buf.hover()<CR>", { noremap = true })
-vim.api.nvim_set_keymap("n", "ff", ":lua vim.lsp.buf.format()<CR>", { noremap = true })
+vim.keymap.set("n", "<S-h>", ":bp<CR>", { noremap = true })
+vim.keymap.set("n", "<S-l>", ":bn<CR>", { noremap = true })
+vim.keymap.set("n", "˙", ":tabprevious<CR>", { noremap = true })
+vim.keymap.set("n", "¬", ":tabnext<CR>", { noremap = true })
+vim.keymap.set("n", "=", vim.lsp.buf.hover, { noremap = true })
+vim.keymap.set("n", "ff", vim.lsp.buf.format, { noremap = true })
+vim.keymap.set("n", "qq", ":bd<CR>", { noremap = true })
 vim.keymap.set("n", ";", function()
-    vim.diagnostic.config({ virtual_lines = not vim.diagnostic.config().virtual_lines })
+    local config = vim.diagnostic.config()
+    vim.diagnostic.config({ virtual_text = not config.virtual_text })
 end)
