@@ -23,8 +23,6 @@
     # pkgs.hello
     pkgs.neovim
     pkgs.ripgrep
-    pkgs.zsh
-    pkgs.tmux
 
     # language servers
     pkgs.lua-language-server
@@ -66,11 +64,6 @@
         source = config.lib.file.mkOutOfStoreSymlink "${clonePath}/nvim";
         recursive = true;
       };
-      ".zprofile".source = config.lib.file.mkOutOfStoreSymlink "${clonePath}/.zprofile";
-      ".tmux.conf".source = config.lib.file.mkOutOfStoreSymlink "${clonePath}/.tmux.conf";
-      ".editorconfig".source = config.lib.file.mkOutOfStoreSymlink "${clonePath}/.editorconfig";
-      ".my-zshenv".source = ./.my-zshenv;
-      ".my-zshrc".source = ./.my-zshrc;
     };
 
   # Home Manager can also manage your environment variables through
@@ -95,33 +88,4 @@
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
-
-  programs.zsh = {
-    enable = true;
-    # Enables the standard Zsh completion system
-    enableCompletion = true;
-
-    # Optional: Enable history-based autosuggestions
-    autosuggestion.enable = true;
-
-    # Optional: Enable syntax highlighting
-    # syntaxHighlighting.enable = true;
-
-    # Recommended: Include the specific nix-zsh-completions project
-    plugins = [
-      {
-        name = "zsh-vi-mode";
-        src = pkgs.fetchFromGitHub {
-          owner = "jeffreytse";
-          repo = "zsh-vi-mode";
-          # Use a specific version/commit hash
-          rev = "f01ced38ba12e1d2098bb96b64a20cfe30dd622b";
-          hash = "sha256-v9BH9+fFP7qkXYn61khXykcaiNnxEcsQpCgVKJuD+KU";
-        };
-      }
-    ];
-
-    initContent = (builtins.readFile ./.my-zshrc);
-    envExtra = (builtins.readFile ./.my-zshenv);
-  };
 }
