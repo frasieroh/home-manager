@@ -3,8 +3,8 @@
 {
   # Home Manager needs a bit of information about you and the paths it should
   # manage.
-  home.username = "ofrasier";
-  home.homeDirectory = "/home/ofrasier";
+  home.username = "oscar";
+  home.homeDirectory = "/home/oscar";
 
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
@@ -80,7 +80,7 @@
   #
   # or
   #
-  #  /etc/profiles/per-user/ofrasier/etc/profile.d/hm-session-vars.sh
+  #  /etc/profiles/per-user/oscar/etc/profile.d/hm-session-vars.sh
   #
   home.sessionVariables = {
     # EDITOR = "emacs";

@@ -171,6 +171,16 @@ local plugins = {
         event = { 'BufRead', 'BufNewFile' },
     },
 
+    {
+        "frasieroh/thing",
+        -- Upstream publishes no tags, so the global version = "*" resolves to nothing.
+        version = false,
+        -- Needs to be live at VimEnter to discover the repo and the server socket.
+        lazy = false,
+        -- No opts here: the plugin's own plugin/thing.lua calls setup() with the
+        -- defaults before lazy runs config, and setup() ignores a second call.
+    },
+
 }
 
 require("lazy").setup(plugins, {

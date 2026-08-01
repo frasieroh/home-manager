@@ -1,5 +1,5 @@
 {
-  description = "Home Manager configuration of ofrasier";
+  description = "Home Manager configuration of oscar";
 
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
@@ -17,7 +17,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      homeConfigurations."ofrasier" = home-manager.lib.homeManagerConfiguration {
+      homeConfigurations."oscar" = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
 
         # Specify your home configuration modules here, for example,
