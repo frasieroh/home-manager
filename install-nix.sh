@@ -1,4 +1,4 @@
-#! /usr/bin/bash
+#! /bin/zsh
 
 set -o pipefail
 

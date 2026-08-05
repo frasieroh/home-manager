@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/zsh
 if [[ -z "$(which zsh)" ]]
 then
 	echo 'Install zsh'

@@ -1,4 +1,4 @@
-#! /usr/bin/bash
+#! /bin/zsh
 
 nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz home-manager
 nix-channel --update
